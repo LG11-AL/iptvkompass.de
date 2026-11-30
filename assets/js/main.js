@@ -5,24 +5,33 @@
 
   /* ------------------------------------------------------------------
      Konfiguration – hier Preise (EUR) und Bestell-Links pflegen.
-     ACHTUNG: Platzhalterwerte! Vor dem Livegang durch echte Preise ersetzen.
+     Reihenfolge der Karten = Reihenfolge in PLANS.
      ------------------------------------------------------------------ */
   var PLANS = [
-    { id: "m1",  title: "1 Monat",   months: 1 },
-    { id: "m3",  title: "3 Monate",  months: 3 },
-    { id: "m6",  title: "6 Monate",  months: 6, featured: true, flag: "Beliebt" },
-    { id: "m12", title: "12 Monate", months: 12, flag: "Bestpreis" }
+    { id: "m12", title: "1 Jahr",    sub: "12 Monate", months: 12, featured: true, flag: "★ Bester Preis" },
+    { id: "m6",  title: "6 Monate",  sub: "",          months: 6 },
+    { id: "m3",  title: "3 Monate",  sub: "",          months: 3 },
+    { id: "m1",  title: "1 Monat",   sub: "",          months: 1 }
   ];
-  // PRICES[Geräte][Plan-ID] in Euro
+  // PRICES[Geräte][Plan-ID] in Euro (einmalige Zahlung)
   var PRICES = {
-    1: { m1: 14.99, m3: 34.99, m6: 54.99, m12: 89.99 },
-    2: { m1: 22.99, m3: 54.99, m6: 84.99, m12: 139.99 },
-    3: { m1: 29.99, m3: 74.99, m6: 114.99, m12: 189.99 },
-    4: { m1: 36.99, m3: 94.99, m6: 144.99, m12: 239.99 }
+    1: { m12: 49,  m6: 39,  m3: 29, m1: 9 },
+    2: { m12: 89,  m6: 69,  m3: 50, m1: 18 },
+    3: { m12: 135, m6: 105, m3: 75, m1: 27 },
+    4: { m12: 180, m6: 140, m3: 99, m1: 36 }
   };
-  // Bestell-Links je Geräte/Plan. Leer = Weiterleitung zum Kontaktformular.
+  var FEATURES = [
+    "Live-Kanäle",
+    "Filme und Serien (VOD)",
+    "HD- und 4K-Bildqualität",
+    "Elektronischer Programmführer (EPG)",
+    "Catch-up-TV, sofern verfügbar",
+    "Unterstützte Streaming-Geräte",
+    "Kundenservice"
+  ];
+  // Bestell-Links je Geräte/Plan, z. B. "1-m12". Leer = Weiterleitung zum Kontaktformular.
   var CHECKOUT = {
-    // "1-m1": "https://shop.example.de/checkout?plan=1-m1"
+    // "1-m12": "https://shop.example.de/checkout?plan=1-m12"
   };
   var FALLBACK_CHECKOUT = "#kontakt";
 
@@ -51,24 +60,27 @@
   var tabs = document.querySelectorAll(".tab");
   function renderPlans(devices) {
     if (!plansEl) return;
-    var html = PLANS.map(function (p) {
+    var devLabel = devices + (devices === 1 ? " Gerät" : " Geräte");
+    var monthly = PRICES[devices].m1;
+    plansEl.innerHTML = PLANS.map(function (p) {
       var price = PRICES[devices][p.id];
-      var perMonth = price / p.months;
       var key = devices + "-" + p.id;
       var href = CHECKOUT[key] || FALLBACK_CHECKOUT;
+      var save = Math.round((1 - price / (monthly * p.months)) * 100);
+      var sub = (p.sub ? p.sub + " · " : "") + devLabel;
       return '<article class="plan' + (p.featured ? " plan--featured" : "") + '">' +
         (p.flag ? '<span class="plan__flag">' + p.flag + "</span>" : "") +
-        "<h3>" + p.title + "</h3>" +
-        '<div class="plan__price">' + fmt(price) + "<small> €</small></div>" +
-        '<div class="plan__per">≈ ' + fmt(perMonth) + " € pro Monat</div>" +
-        "<ul><li>" + devices + (devices === 1 ? " Gerät" : " Geräte") + " gleichzeitig</li>" +
-        "<li>Alle Sender &amp; Video-on-Demand</li>" +
-        "<li>HD / Full HD / 4K</li>" +
-        "<li>Support per E-Mail &amp; Chat</li></ul>" +
-        '<a class="btn btn--block" href="' + href + '" data-plan="' + key + '">Jetzt wählen</a>' +
+        '<h3>' + p.title + "</h3>" +
+        '<div class="plan__sub">' + sub + "</div>" +
+        '<div class="plan__price">' + price.toLocaleString("de-DE") + "<small>&nbsp;€</small></div>" +
+        '<div class="plan__once">Einmalige Zahlung</div>' +
+        '<div class="plan__per">' + (p.months > 1 ? "≈ " + fmt(price / p.months) + " € pro Monat" : "&nbsp;") + "</div>" +
+        (save > 0 ? '<div class="plan__save">Spare ' + save + " %</div>" : '<div class="plan__save plan__save--none"></div>') +
+        (p.featured ? '<div class="plan__bonus"><span aria-hidden="true">★</span><div><strong>IBO Player Pro Premium Abo</strong><small>kostenlos inklusive</small></div></div>' : "") +
+        "<ul>" + FEATURES.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" +
+        '<a class="btn btn--block' + (p.featured ? "" : " btn--outline-dark") + '" href="' + href + '" data-plan="' + key + '">Jetzt starten →</a>' +
         "</article>";
     }).join("");
-    plansEl.innerHTML = html;
   }
   tabs.forEach(function (tab) {
     tab.addEventListener("click", function () {
