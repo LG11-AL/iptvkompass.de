@@ -35,14 +35,17 @@
     // "1-m12": "https://shop.example.de/checkout?plan=1-m12"
   };
   var FALLBACK_CHECKOUT = "#kontakt";
+  // WhatsApp-Nummer im internationalen Format ohne "+" (z. B. "491701234567").
+  // Leer = Button führt zum Kontaktbereich.
+  var WHATSAPP_NUMBER = "";
 
   function fmt(n) {
     return n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   /* Mobile Navigation */
-  var toggle = document.querySelector(".nav-toggle");
-  var nav = document.getElementById("nav");
+  var toggle = document.querySelector(".menu-btn");
+  var nav = document.getElementById("primary-nav");
   if (toggle && nav) {
     toggle.addEventListener("click", function () {
       var open = nav.classList.toggle("is-open");
@@ -153,6 +156,13 @@
       var body = encodeURIComponent("Name: " + d.get("name") + "\nE-Mail: " + d.get("email") + "\n\n" + d.get("message"));
       window.location.href = "mailto:" + form.dataset.mailto + "?subject=" + subject + "&body=" + body;
     });
+  }
+
+  var wa = document.getElementById("wa-fab");
+  if (wa && WHATSAPP_NUMBER) {
+    wa.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Hallo IPTV Kompass, ich habe eine Frage.");
+  } else if (wa) {
+    wa.removeAttribute("target");
   }
 
   var y = document.getElementById("year");
